@@ -1,0 +1,11 @@
+build/
+*.apk
+.gradle/
+.idea/
+.dart_tool/
+.flutter-plugins-dependencies
+.DS_Store
+*.bak-*
+*.lama
+*.template
+*.iml

@@ -1,0 +1,72 @@
+# Persiapan Firebase — Sanggar Dinisha
+
+File ini untuk project `sanggar-dinisha-apsi`.
+
+## 1. Aktifkan login
+
+Firebase Console → **Authentication** → **Sign-in method** → **Email/Password** → **Enable** → **Save**.
+
+## 2. Buat akun Pemilik dan asisten
+
+Firebase Console → **Authentication** → **Users** → **Add user**.
+
+Buat dua akun, misalnya:
+
+- Ibu Vidya: email pemilik, kata sandi pilihanmu sendiri.
+- Ibu Yusri: email asisten, kata sandi pilihanmu sendiri.
+
+Setelah setiap akun dibuat, **salin UID** yang panjang. UID adalah identitas unik akun. Jangan kirim kata sandi ke siapa pun, termasuk ke asisten ini.
+
+## 3. Buat database
+
+Firebase Console → **Build** → **Firestore Database** → **Create database** → pilih lokasi terdekat → **Production mode**.
+
+## 4. Buat dokumen peran
+
+Di Firestore, klik **Start collection**:
+
+- Collection ID: `users`
+
+Lalu tambahkan dokumen:
+
+- **Document ID:** UID akun Ibu Vidya yang disalin tadi.
+- Fields:
+  - `role` (string) → `pemilik`
+  - `email` (string) → email Ibu Vidya
+  - `nama` (string) → `Ibu Vidya`
+
+Ulangi untuk Ibu Yusri:
+
+- **Document ID:** UID akun Ibu Yusri.
+- Fields:
+  - `role` (string) → `asisten`
+  - `email` (string) → email Ibu Yusri
+  - `nama` (string) → `Ibu Yusri`
+
+Kenapa Document ID harus UID? Karena saat aplikasi membaca akun yang sedang login, Firebase memberi UID. Aplikasi lalu mencari dokumen `users/<UID>` untuk mengetahui apakah orang itu Pemilik, asisten, atau pelanggan.
+
+Pelanggan tidak dibuat manual. Saat pelanggan mendaftar lewat aplikasi, aplikasi otomatis membuat dokumen `users/<UID>` dengan `role: "pelanggan"`.
+
+## 5. Pasang aturan keamanan
+
+Buka tab **Rules** di Firestore, hapus isi lama, lalu tempel seluruh isi file:
+
+```
+sanggar_dinisha_firebase/firestore.rules
+```
+
+Klik **Publish**.
+
+Untuk Storage: aktifkan **Storage**, buka tab **Rules**, tempel isi file:
+
+```
+sanggar_dinisha_firebase/storage.rules
+```
+
+Klik **Publish**.
+
+## 6. Coba aplikasi
+
+Pasang `SanggarDinisha-firebase.apk`, lalu masuk memakai email dan kata sandi akun Pemilik. Jika berhasil, beranda akan menampilkan ringkasan pesanan dan tombol **Catat Pesanan Manual**.
+
+Jika masih kosong, itu normal: data belum ada. Tambahkan kostum lewat menu **Kostum** dengan akun Pemilik, lalu buat pesanan.

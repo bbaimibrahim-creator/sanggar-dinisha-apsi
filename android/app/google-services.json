@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "363709478638",
+    "project_id": "sanggar-dinisha-apsi",
+    "storage_bucket": "sanggar-dinisha-apsi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:363709478638:android:fe7a833707199f356865ff",
+        "android_client_info": {
+          "package_name": "com.sanggardinisha.apsi.real"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDpAADk_R7JzogGsfqcOL88QNjl7qk__dc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

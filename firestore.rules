@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function peranSaya() {
+      return signedIn()
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        : null;
+    }
+
+    function adalahPemilik() {
+      return peranSaya() == 'pemilik';
+    }
+
+    function adalahStaf() {
+      return peranSaya() == 'pemilik' || peranSaya() == 'asisten';
+    }
+
+    function kodeStafValid() {
+      return request.resource.data.keys().hasAny(['kodeAkses'])
+        && request.resource.data.kodeAkses == 'DINISHA-STAF-2026';
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || adalahStaf());
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && (
+          request.resource.data.role == 'pelanggan'
+          || (request.resource.data.role in ['asisten', 'pemilik'] && kodeStafValid())
+        );
+      allow update: if adalahPemilik()
+        || (signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kodeAkses'])
+          && !request.resource.data.keys().hasAny(['kodeAkses']));
+      allow delete: if adalahPemilik();
+    }
+
+    match /costumes/{id} {
+      allow read: if signedIn();
+      allow create, delete: if adalahPemilik();
+      allow update: if adalahPemilik()
+        || (adalahStaf()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+    }
+
+    match /bookings/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && (adalahStaf()
+        || request.resource.data.pelangganId == request.auth.uid);
+      allow update: if adalahStaf()
+        || (signedIn()
+          && resource.data.pelangganId == request.auth.uid
+          && resource.data.status == 'sudahDibooking'
+          && !('dpDibayar' in resource.data)
+          && request.resource.data.status == 'dibatalkan'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'dibatalkanPada', 'alasanBatal', 'dibatalkanOleh']));
+      allow delete: if adalahPemilik();
+    }
+
+    match /pengaturan/{id} {
+      allow read: if signedIn();
+      allow write: if adalahStaf();
+    }
+
+    match /conditions/{id} {
+      allow read, create: if adalahStaf();
+      allow update, delete: if adalahPemilik();
+    }
+  }
+}

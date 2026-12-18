@@ -1,0 +1,20 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function adalahStaf() {
+      return request.auth != null &&
+        request.auth.token.email.lower() in ['vidya@gmail.com', 'yusri@gmail.com'];
+    }
+
+    // Foto kostum boleh dilihat semua akun yang masuk,
+    // tetapi hanya Pemilik/asisten yang boleh mengunggah atau mengganti.
+    match /kostum/{file} {
+      allow read: if request.auth != null;
+      allow write: if adalahStaf();
+    }
+
+    match /{imagePath=**} {
+      allow read, write: if false;
+    }
+  }
+}
